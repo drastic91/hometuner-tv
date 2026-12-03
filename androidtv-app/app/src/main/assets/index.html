@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>HomeTuner TV</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;color:#eef4fb;font-family:sans-serif}
+/* The picture is a native player behind this page; #video only marks where it shows. */
+#video{position:absolute;top:0;left:0;width:1920px;height:1080px}
+/* The shadow paints the background everywhere except the picture window. */
+body.windowed #video{top:132px;left:64px;width:640px;height:360px;box-shadow:0 0 0 3000px #0a1422}
+[hidden]{display:none!important}
+#info{position:absolute;left:64px;right:64px;bottom:56px;padding:28px 40px;border-radius:16px;background:rgba(10,20,34,.92)}
+#iChannel{font-size:30px;color:#ff6b70;font-weight:bold}
+#iTitle{font-size:48px;font-weight:bold;margin:8px 0}
+#iNext,#iStatus,#iHelp{font-size:26px;color:#a9bbd1;margin-top:8px}
+#guide{position:absolute;inset:0}
+#top{position:absolute;left:64px;right:64px;top:40px;display:flex;align-items:center;gap:12px}
+#logo{font-size:36px;font-weight:bold;margin-right:28px}#logo b{color:#f45459}
+.tab{font-size:26px;font-weight:bold;padding:12px 28px;border-radius:10px;background:#111f33;border:4px solid transparent}
+.tab.on{background:#a52c38;color:#fff}
+.focus{border-color:#fff!important}
+#clock{margin-left:auto;font-size:32px}
+#detail{position:absolute;left:744px;right:64px;top:132px;height:360px;overflow:hidden}
+#dMeta{font-size:26px;color:#ff6b70;font-weight:bold}
+#dTitle{font-size:50px;font-weight:bold;margin:16px 0;line-height:1.15;max-height:116px;overflow:hidden}
+#dDesc{font-size:26px;color:#a9bbd1;line-height:1.4;max-height:110px;overflow:hidden}
+#grid{position:absolute;left:64px;right:64px;top:516px}
+.row{display:flex;height:74px;margin-bottom:6px}
+.head{height:34px;font-size:22px;color:#a9bbd1;font-weight:bold}
+.station{width:300px;flex:none;display:flex;align-items:center;padding:0 16px;background:#111f33;border:4px solid transparent;border-radius:8px;font-size:24px;white-space:nowrap;overflow:hidden}
+.station b{width:96px;flex:none}
+.head .station{background:none}
+.track{position:relative;flex:1;margin-left:6px}
+.show{position:absolute;top:0;bottom:0;padding:0 16px;padding-top:7px;font-size:25px;background:#17283f;border:4px solid transparent;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.show .t,.show .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:28px}
+.show .s{font-size:19px;color:#a9bbd1}.show.focus .s{color:#fff}
+.show.focus,.station.focus{background:#a52c38;color:#fff}
+#foot{position:absolute;left:64px;bottom:16px;font-size:22px;color:#a9bbd1}
+.bar{height:8px;background:#364359;border-radius:4px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:#f45459}
+#iBar{max-width:700px}#dBar{max-width:600px;margin:0 0 14px}#dTitle{margin:12px 0}
+#home{position:absolute;inset:0}
+#homeTop{position:absolute;left:64px;right:64px;top:40px;display:flex;align-items:center;gap:8px}
+#hDetail{position:absolute;left:744px;right:64px;top:132px;height:360px;overflow:hidden}
+#hMeta{font-size:26px;color:#ff6b70;font-weight:bold}
+#hTitle{font-size:50px;font-weight:bold;margin:12px 0;line-height:1.15;max-height:116px;overflow:hidden}
+#hBar{max-width:600px;margin:0 0 14px}
+#hDesc{font-size:26px;color:#a9bbd1;line-height:1.4;max-height:72px;overflow:hidden}
+#hNext{font-size:24px;color:#a9bbd1;margin-top:14px}
+#shelves{position:absolute;left:64px;right:64px;top:520px}
+.shelf h2{font-size:28px;margin:0 0 12px}
+.cards{display:flex;gap:16px;margin-bottom:24px;height:200px}
+.card{width:345px;flex:none;padding:18px 20px;border-radius:12px;background:#17283f;border:4px solid transparent;overflow:hidden}
+.card .ch{font-size:24px;font-weight:bold;white-space:nowrap;overflow:hidden}
+.card .ti{font-size:28px;margin-top:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .left{font-size:22px;color:#a9bbd1;margin-top:12px}
+.card.focus{background:#a52c38}.card.focus .left{color:#fff}.card.focus .bar i{background:#fff}
+#hFoot{position:absolute;left:64px;bottom:16px;font-size:22px;color:#a9bbd1}
+#panel{position:absolute;inset:0;z-index:5;background:#0a1422;padding:40px 64px}
+#panel.side{right:auto;width:700px;background:rgba(10,20,34,.94);padding:40px}
+#pTitle{font-size:40px;font-weight:bold;margin-bottom:20px}
+#pSearch{width:900px;font-size:34px;padding:12px 20px;margin-bottom:16px;border-radius:10px;border:4px solid #41516c;background:#111f33;color:#fff}
+#pSearch:focus{border-color:#f45459;outline:none}
+.item{height:88px;margin-bottom:8px;padding:8px 24px;border-radius:10px;background:#17283f;border:4px solid transparent;white-space:nowrap;overflow:hidden}
+.item.focus{background:#a52c38;border-color:#fff}
+.item .m{font-size:29px;line-height:36px;overflow:hidden;text-overflow:ellipsis}
+.item .u{font-size:22px;line-height:28px;color:#a9bbd1;overflow:hidden;text-overflow:ellipsis}
+.item.focus .u{color:#fff}
+.empty{font-size:28px;color:#a9bbd1}
+#pHint{position:absolute;left:64px;bottom:16px;font-size:22px;color:#a9bbd1}
+#panel.side #pHint{left:40px}
+#popup{position:absolute;right:48px;top:48px;width:700px;z-index:10;padding:28px 36px;border-radius:16px;background:#111f33;border:3px solid #f45459}
+#popTitle{font-size:36px;font-weight:bold;margin:8px 0}
+#popup .k{font-size:24px;color:#ff6b70;font-weight:bold}#popMeta{font-size:26px;color:#a9bbd1;margin-bottom:18px}
+#popup button{font-size:26px;padding:12px 28px;margin-right:12px;border-radius:10px;border:0;background:#a52c38;color:#fff}
+#popup #popDismiss{background:#364359}
+.station b.ph{font-size:20px;color:#ff6b70}
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;padding:22px 40px;border-radius:14px;background:#a52c38;border:3px solid #fff;font-size:32px;white-space:nowrap}
+#tuners{position:absolute;inset:0;z-index:6;background:#0a1422;padding:40px 64px}
+#tTop{display:flex;align-items:center;gap:32px;height:60px}
+#tTop #logo,#tTop .logo{font-size:36px;font-weight:bold}.logo b{color:#f45459}
+#tTitle{font-size:30px;font-weight:bold;padding:10px 28px;border-radius:10px;background:#a52c38}
+#tSum{font-size:26px;color:#a9bbd1}#tClock{margin-left:auto;font-size:32px}
+#tCards{display:flex;gap:20px;margin-top:32px;height:300px}
+.tc{flex:1;min-width:0;padding:24px 28px;border-radius:14px;background:#111f33;border:4px solid transparent;white-space:nowrap;overflow:hidden}
+.tc.busy{background:#17283f}
+.th{display:flex;justify-content:space-between;font-size:24px;font-weight:bold;color:#a9bbd1}.th .use{color:#ff6b70}
+.tn{font-size:48px;font-weight:bold;margin-top:14px}.tc:not(.busy) .tn,.tc:not(.busy) .tm{color:#a9bbd1}
+.tm{font-size:24px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}.tw{font-size:22px;color:#a9bbd1;margin-top:4px}
+.meter{margin-top:16px}.ml{display:flex;justify-content:space-between;font-size:28px}.ml span{color:#a9bbd1}
+.mb{height:16px;margin-top:8px;border-radius:8px;background:#364359;overflow:hidden}.mb i{display:block;height:100%;background:#f45459}
+.tc .ml{font-size:22px}.tc .mb{height:8px}
+#tLower{display:flex;gap:20px;margin-top:28px;height:520px}
+#tNow,#tGraph{padding:30px 36px;border-radius:14px;background:#111f33}
+#tNow{width:640px;flex:none;white-space:nowrap;overflow:hidden}#tGraph{flex:1}
+.tk{font-size:24px;font-weight:bold;color:#ff6b70}.tt{font-size:42px;font-weight:bold;margin-top:8px;overflow:hidden;text-overflow:ellipsis}
+.ts{font-size:30px;margin-top:10px;margin-bottom:14px}.tf{font-size:24px;color:#a9bbd1;margin-top:30px}
+#tHead{display:flex;justify-content:space-between;align-items:baseline;font-size:30px;font-weight:bold}
+#tRange{font-size:24px;font-weight:normal;color:#a9bbd1}
+#tPlot{display:flex;gap:16px;margin-top:36px}
+#tY{display:flex;flex-direction:column;justify-content:space-between;width:64px;height:328px;font-size:22px;color:#a9bbd1;text-align:right}
+#tX{display:flex;justify-content:space-between;width:940px;margin:16px 0 0 80px;font-size:22px;color:#a9bbd1}
+#tFoot{position:absolute;left:64px;bottom:24px;font-size:22px;color:#a9bbd1}
+</style>
+</head>
+<body>
+<div id="video"></div>
+<div id="info" hidden>
+  <div id="iChannel"></div><div id="iTitle"></div><div class="bar" id="iBar"><i></i></div><div id="iNext"></div><div id="iStatus"></div>
+  <div id="iHelp">Up / Down: channel &middot; Left: last channel &middot; OK: guide &middot; Back: home</div>
+</div>
+<div id="home" hidden>
+  <div id="homeTop"></div>
+  <div id="hDetail"><div id="hMeta"></div><div id="hTitle"></div><div class="bar" id="hBar"><i></i></div><div id="hDesc"></div><div id="hNext"></div></div>
+  <div id="shelves"></div>
+  <div id="hFoot">OK: watch &middot; Left / Right: move along a row &middot; Back: exit</div>
+</div>
+<div id="guide" hidden>
+  <div id="top"><div id="logo">HomeTuner <b>TV</b></div><div id="tabs"></div><div id="clock"></div></div>
+  <div id="detail"><div id="dMeta"></div><div id="dTitle"></div><div class="bar" id="dBar"><i></i></div><div id="dDesc"></div></div>
+  <div id="grid"></div>
+  <div id="foot"></div>
+</div>
+<div id="tuners" hidden>
+  <div id="tTop"><div class="logo">HomeTuner <b>TV</b></div><div id="tTitle">Tuners &amp; Signal</div><div id="tSum"></div><div id="tClock"></div></div>
+  <div id="tCards"></div>
+  <div id="tLower">
+    <div id="tNow"></div>
+    <div id="tGraph">
+      <div id="tHead"><span>Signal quality, last 60 seconds</span><span id="tRange"></span></div>
+      <div id="tPlot"><div id="tY"></div><svg id="tSvg" width="940" height="328" viewBox="0 0 940 328"></svg></div>
+      <div id="tX"><span>60s ago</span><span>30s ago</span><span>Now</span></div>
+    </div>
+  </div>
+  <div id="tFoot">Left / Right: choose a tuner &middot; Back: home</div>
+</div>
+<div id="panel" hidden>
+  <div id="pTitle"></div>
+  <input id="pSearch" type="text" placeholder="Show or channel name" autocomplete="off" hidden>
+  <div id="pList"></div>
+  <div id="pHint"></div>
+</div>
+<div id="toast" hidden></div>
+<div id="popup" hidden>
+  <div class="k">Starting soon</div><div id="popTitle"></div><div id="popMeta"></div>
+  <button id="popWatch">Watch (OK)</button><button id="popDismiss">Dismiss (Back)</button>
+</div>
+<script src="config.js"></script>
+<script src="android.js"></script>
+<script src="lineup.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

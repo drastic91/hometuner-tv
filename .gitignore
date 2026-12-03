@@ -1,0 +1,11 @@
+*.log
+*.bak
+guide/*.xml
+guide/*.xml.gz
+guide/*.json
+*.ipk
+.gradle/
+build/
+local.properties
+.idea/
+.DS_Store
